@@ -1,0 +1,13 @@
+[user]
+	name = volk12
+	email = 29408896+volk12@users.noreply.github.com
+{{- $github_host := "github.com" -}}
+{{- if eq .machine_id "starbug" -}}
+  {{- $github_host = "github.com-starbug" -}}
+{{- else if eq .machine_id "red-dwarf" -}}
+  {{- $github_host = "github.com-volk12" -}}
+{{- end }}
+
+[url "git@{{ $github_host }}:"]
+	insteadOf = git@github.com:
+	insteadOf = https://github.com/

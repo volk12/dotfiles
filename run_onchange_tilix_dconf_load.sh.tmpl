@@ -1,3 +1,4 @@
+{{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
 
 # dconf dump from /com/gexperts/Tilix/
@@ -50,3 +51,4 @@ else
     printf "${BOLD}${RED}Error: Failed to load Tilix dconf settings.${RESET}\n\n"
     exit 1
 fi
+{{ end -}}

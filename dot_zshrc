@@ -127,19 +127,7 @@ zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
 
 
 # ------------------------------------------------------------------------------
-# 6. Starship Prompt Configuration
-# (Must be loaded after Oh My Zsh if you use OMZ, to override/integrate)
-# ------------------------------------------------------------------------------
-
-# Disable virtualenv prompt from other sources if Starship handles it
-VIRTUAL_ENV_DISABLE_PROMPT=1
-
-# Initialize Starship - this must be placed at the very end of .zshrc
-# or after any other prompt configurations you want it to override.
-eval "$(starship init zsh)"
-
-# ------------------------------------------------------------------------------
-# 7. Keybindings
+# 6. Keybindings
 # ------------------------------------------------------------------------------
 
 bindkey -e # emacs key bindings
@@ -150,13 +138,13 @@ bindkey '^[[3~' delete-char  # Delete
 bindkey '^[[1;5C' forward-word # Ctrl + ->
 bindkey '^[[1;5D' backward-word # Ctrl + <-
 bindkey '^[[5~' beginning-of-buffer-or-history # Page up
-bindkey '^[[6~' end_of_buffer_or_history # Page down
+bindkey '^[[6~' end-of-buffer-or-history # Page down
 bindkey '^[[H' beginning-of-line # Home
 bindkey '^[[F' end-of-line    # End
 bindkey '^[[Z' undo          # Shift + Tab undo last action
 
 # ------------------------------------------------------------------------------
-# 8. Aliases and Custom Functions
+# 7. Aliases and Custom Functions
 # ------------------------------------------------------------------------------
 
 # Configure `time` format
@@ -167,7 +155,7 @@ TIMEFMT=$'\nreal\t%E\nuser\t%U\nsys\t%S\ncpu\t%P'
 
 # Set environment variables for LESS to enable colors
 export LESS_TERMCAP_mb=$'\E[1;31m' # begin blink
-export LESS_TERMCap_md=$'\E[1;36m' # begin bold
+export LESS_TERMCAP_md=$'\E[1;36m' # begin bold
 export LESS_TERMCAP_me=$'\E[0m' # reset bold/blink
 export LESS_TERMCAP_so=$'\E[01;33m' # begin reverse video
 export LESS_TERMCAP_se=$'\E[0m' # reset reverse video
@@ -195,7 +183,7 @@ alias la='ls -A'
 alias l='ls -CF'
 
 # My custom aliases
-alias mdupdate='/home/justin/VSCodeRepos/mdoughtyDL/mdupdate.sh'
+alias mdupdate="$HOME/VSCodeRepos/mdoughtyDL/mdupdate.sh"
 #alias sysup='sudo apt update && sudo apt upgrade && flatpak update && chezmoi upgrade' -NOTE- Replaced with sysup script
 alias c='clear'
 alias now='date +%T'
@@ -206,7 +194,7 @@ alias count='find . -type f | wc -l'
 alias cm='chezmoi'
 
 # ------------------------------------------------------------------------------
-# 9. Third-Party Tool Integrations
+# 8. Third-Party Tool Integrations
 # ------------------------------------------------------------------------------
 
 # Show fastfetch when terminal launched
@@ -227,15 +215,29 @@ fi
 
 # Conda Initialization (!! DO NOT MODIFY THIS BLOCK !!)
 # This block is typically managed by `conda init`.
-__conda_setup="$('/home/justin/anaconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/home/justin/anaconda3/etc/profile.d/conda.sh" ]; then
-        . "/home/justin/anaconda3/etc/profile.d/conda.sh"
+if [ -d "$HOME/anaconda3" ]; then
+    __conda_setup="$("$HOME/anaconda3/bin/conda" 'shell.zsh' 'hook' 2> /dev/null)"
+    if [ $? -eq 0 ]; then
+        eval "$__conda_setup"
     else
-        export PATH="/home/justin/anaconda3/bin:$PATH"
+        if [ -f "$HOME/anaconda3/etc/profile.d/conda.sh" ]; then
+            . "$HOME/anaconda3/etc/profile.d/conda.sh"
+        else
+            export PATH="$HOME/anaconda3/bin:$PATH"
+        fi
     fi
+    unset __conda_setup
 fi
-unset __conda_setup
 # <<< conda initialize <<<
+
+# ------------------------------------------------------------------------------
+# 9. Starship Prompt Configuration
+# (Must be loaded after Oh My Zsh and other prompt modifiers to override/integrate)
+# ------------------------------------------------------------------------------
+
+# Disable virtualenv prompt from other sources if Starship handles it
+VIRTUAL_ENV_DISABLE_PROMPT=1
+
+# Initialize Starship - this must be placed at the very end of .zshrc
+# or after any other prompt configurations you want it to override.
+eval "$(starship init zsh)"

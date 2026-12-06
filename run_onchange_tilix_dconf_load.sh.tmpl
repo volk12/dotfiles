@@ -44,10 +44,9 @@ if [[ ! -f "$TILIX_DCONF_FILE" ]]; then
 fi
 
 printf "${BOLD}${CYAN}Loading Tilix dconf settings from${RESET} $TILIX_DCONF_FILE\n\n"
-dconf load /com/gexperts/Tilix/ < "$TILIX_DCONF_FILE"
-
-if [ $? -eq 0 ]; then
+if dconf load /com/gexperts/Tilix/ < "$TILIX_DCONF_FILE"; then
     printf "${BOLD}${GREEN}Tilix dconf settings loaded successfully.${RESET}\n\n"
 else
     printf "${BOLD}${RED}Error: Failed to load Tilix dconf settings.${RESET}\n\n"
+    exit 1
 fi

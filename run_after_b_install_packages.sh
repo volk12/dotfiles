@@ -104,13 +104,9 @@ fi
 
 if [ ! -f /etc/apt/sources.list.d/syncthing.list ]; then
     printf "${BOLD}${CYAN}    Adding Syncthing APT repository...${RESET}\n\n"
-    # Determine the distribution codename (e.g., 'jammy', 'noble')
-    DISTRO_CODENAME=$(lsb_release -cs)
     echo "deb [signed-by=/usr/share/keyrings/syncthing-archive-keyring.gpg] https://apt.syncthing.net/ syncthing stable-v2" | \
         sudo tee /etc/apt/sources.list.d/syncthing.list > /dev/null || \
         printf "${BOLD}${RED}    Warning: Failed to add Syncthing repository.${RESET}\n\n"
-    # Syncthing recommends adding the stable repo, not specific to codename for simplicity,
-    # but some repos might need: "deb [signed-by=/usr/share/keyrings/syncthing-archive-keyring.gpg] https://apt.syncthing.net/ syncthing ${DISTRO_CODENAME} stable"
 else
     printf "${BOLD}${GREEN}    Syncthing APT repository already exists.${RESET}\n\n"
 fi
@@ -177,7 +173,7 @@ fi
 # Download and add the debsig policy file
 if [ ! -f "$DEBSIG_POLICY_FILE" ]; then
     printf "${BOLD}${CYAN}    Downloading and adding debsig policy file...${RESET}\n\n"
-    curl -sS https://downloads.1password.com/linux/debian/debsig/1password.pol | \
+    curl -fsSL https://downloads.1password.com/linux/debian/debsig/1password.pol | \
         sudo tee "$DEBSIG_POLICY_FILE" > /dev/null || \
         printf "${BOLD}${RED}    Warning: Failed to add debsig policy file. Debsig verification may not work.${RESET}\n\n"
 else
@@ -196,7 +192,7 @@ fi
 # Download and add the debsig verification key
 if [ ! -f "$DEBSIG_KEYRING_FILE" ]; then
     printf "${BOLD}${CYAN}    Downloading and adding debsig verification key...${RESET}\n\n"
-    curl -sS https://downloads.1password.com/linux/keys/1password.asc | \
+    curl -fsSL https://downloads.1password.com/linux/keys/1password.asc | \
         sudo gpg --dearmor --output "$DEBSIG_KEYRING_FILE" || \
         printf "${BOLD}${RED}    Warning: Failed to add debsig verification key. Debsig verification may not work.${RESET}\n\n"
 else
@@ -236,6 +232,26 @@ else
     printf "${BOLD}${GREEN}    Fastfetch APT repository already exists.${RESET}\n\n"
 fi
 
+# --- Visual Studio Code Repository ---
+printf "${BOLD}${CYAN}  Setting up Visual Studio Code repository...${RESET}\n\n"
+if [ ! -f /usr/share/keyrings/packages.microsoft.gpg ]; then
+    printf "${BOLD}${CYAN}    Downloading and adding Microsoft GPG key...${RESET}\n\n"
+    curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | \
+        sudo gpg --dearmor -o /usr/share/keyrings/packages.microsoft.gpg || \
+        printf "${BOLD}${RED}    Warning: Failed to add Microsoft GPG key. VS Code installation may fail later.${RESET}\n\n"
+else
+    printf "${BOLD}${GREEN}    Microsoft GPG key already exists.${RESET}\n\n"
+fi
+
+if [ ! -f /etc/apt/sources.list.d/vscode.list ]; then
+    printf "${BOLD}${CYAN}    Adding Visual Studio Code APT repository...${RESET}\n\n"
+    echo "deb [arch=amd64,arm64,armhf signed-by=/usr/share/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" | \
+        sudo tee /etc/apt/sources.list.d/vscode.list > /dev/null || \
+        printf "${BOLD}${RED}    Warning: Failed to add Visual Studio Code repository.${RESET}\n\n"
+else
+    printf "${BOLD}${GREEN}    Visual Studio Code APT repository already exists.${RESET}\n\n"
+fi
+
 # --- Add more repositories here ---
 # For example:
 # printf "${BOLD}${CYAN}  Setting up Another App repository...${RESET}\n\n"
@@ -253,7 +269,7 @@ SPEEDTEST_REPO_FILE="/etc/apt/sources.list.d/ookla_speedtest-cli.list"
 if [ ! -f "$SPEEDTEST_REPO_FILE" ]; then
     printf "${BOLD}${CYAN}    Running official Speedtest CLI repository setup script...${RESET}\n\n"
     # Execute the official script to add the repo and key
-    curl -s https://packagecloud.io/install/repositories/ookla/speedtest-cli/script.deb.sh | sudo bash || \
+    curl -fsSL https://packagecloud.io/install/repositories/ookla/speedtest-cli/script.deb.sh | sudo bash || \
         printf "${BOLD}${RED}    Warning: Failed to run Speedtest CLI repository setup script. Speedtest installation may fail later.${RESET}\n\n"
 else
     printf "${BOLD}${GREEN}    Speedtest CLI APT repository already exists.${RESET}\n\n"
@@ -345,8 +361,12 @@ FLATPAK_APPS=(
 )
 
 for app_id in "${FLATPAK_APPS[@]}"; do
-    printf "${BOLD}${CYAN}Installing Flatpak:${RESET} $app_id\n\n"
-    flatpak install flathub "$app_id" -y || printf "${BOLD}${YELLOW}Warning: Failed to install Flatpak:${RESET} $app_id ${BOLD}${CYAN}Continuing...${RESET}\n\n"
+    printf "${BOLD}${CYAN}Checking and installing Flatpak:${RESET} $app_id\n\n"
+    if ! flatpak info "$app_id" &> /dev/null; then
+        flatpak install flathub "$app_id" -y || printf "${BOLD}${YELLOW}Warning: Failed to install Flatpak:${RESET} $app_id ${BOLD}${CYAN}Continuing...${RESET}\n\n"
+    else
+        printf "${BOLD}${GREEN}Flatpak ${RESET}$app_id${BOLD}${GREEN} is already installed. Skipping.${RESET}\n\n"
+    fi
 done
 
 printf "${BOLD}${GREEN}--- Package Installation Complete ---${RESET}\n\n"

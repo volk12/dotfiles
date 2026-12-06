@@ -53,16 +53,18 @@ fi
 # Check and install/update Starship
 printf "\n${BOLD}${CYAN}--- Checking Starship version ---${RESET}\n"
 if command -v starship &> /dev/null; then
-    LATEST_STARSHIP_VERSION=$(curl -sS "https://api.github.com/repos/starship/starship/releases/latest" | grep -Po '"tag_name": "\K[^"]*')
+    LATEST_STARSHIP_VERSION=$(curl -fsSL "https://api.github.com/repos/starship/starship/releases/latest" | grep -Po '"tag_name": "\K[^"]*' || true)
     # Strip leading 'v' from LATEST_STARSHIP_VERSION if it exists
     LATEST_STARSHIP_VERSION="${LATEST_STARSHIP_VERSION#v}"
-    CURRENT_STARSHIP_VERSION=$(starship --version 2>&1 | head -n 1 | grep -Po 'starship \K[^ ]*')
+    CURRENT_STARSHIP_VERSION=$(starship --version 2>&1 | head -n 1 | grep -Po 'starship \K[^ ]*' || true)
 
-    if [ "$CURRENT_STARSHIP_VERSION" = "$LATEST_STARSHIP_VERSION" ]; then
+    if [ -z "$LATEST_STARSHIP_VERSION" ]; then
+        echo "${RED}Warning: Could not determine the latest Starship version. Skipping update.${RESET}"
+    elif [ "$CURRENT_STARSHIP_VERSION" = "$LATEST_STARSHIP_VERSION" ]; then
         echo "${GREEN}Starship is already at the latest version ($CURRENT_STARSHIP_VERSION). Skipping installation.${RESET}"
     else
         echo "${YELLOW}Starship is not at the latest version. Updating from $CURRENT_STARSHIP_VERSION to $LATEST_STARSHIP_VERSION...${RESET}"
-        curl -sS https://starship.rs/install.sh | sh -s -- -y
+        curl -fsSL https://starship.rs/install.sh | sh -s -- -y
     fi
 else
     echo "${RED}Starship not found. Skipping update${RESET}"

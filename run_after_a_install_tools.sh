@@ -33,7 +33,10 @@ if [ ! -d "$HOME/.oh-my-zsh" ]; then
     # --keep-zshrc: Crucial flag to prevent installer from modifying existing .zshrc
     # --unattended: Runs without user interaction (e.g., prompts for .zshrc overwrite)
     # --skip-chsh: Prevents the installer from trying to change the default shell
-    sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc --skip-chsh || true
+    if ! sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc --skip-chsh; then
+        printf "${BOLD}${RED}Error: Failed to install Oh My Zsh. Aborting plugin setup.${RESET}\n\n"
+        exit 1
+    fi
 else
     printf "${BOLD}${GREEN}Oh My Zsh is already installed. Skipping.${RESET}\n\n"
 fi
@@ -72,7 +75,7 @@ FONT_INSTALL_DIR="$HOME/.local/share/fonts/FiraCode"
 # This is a more robust check than relying solely on fc-list's immediate cache state
 if [ ! -d "$FONT_INSTALL_DIR" ] || [ -z "$(find "$FONT_INSTALL_DIR" -maxdepth 1 -type f \( -name "*.ttf" -o -name "*.otf" \) -print -quit)" ]; then
     # Dynamically get the latest release version from GitHub API
-    LATEST_RELEASE_TAG=$(curl -s "https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest" | grep -Po '"tag_name": "\K[^"]*')
+    LATEST_RELEASE_TAG=$(curl -fsSL "https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest" | grep -Po '"tag_name": "\K[^"]*' || true)
     
     if [ -z "$LATEST_RELEASE_TAG" ]; then
         printf "${BOLD}${RED}Error: Could not determine the latest Nerd Fonts release tag. Skipping font installation.${RESET}\n\n"
@@ -115,8 +118,11 @@ elif [ -e "$SYMLINK_PATH" ]; then
 else
     # Check if the target file exists before creating the symlink
     if [ -e "$TARGET_FILE" ]; then
-        sudo ln -s "$TARGET_FILE" "$SYMLINK_PATH" || printf "${BOLD}${RED}ERROR: Failed to create symlink $SYMLINK_PATH${RESET}\n\n"
-        printf "${BOLD}${GREEN}Symlink '$SYMLINK_PATH' created.${RESET}\n\n"
+        if sudo ln -s "$TARGET_FILE" "$SYMLINK_PATH"; then
+            printf "${BOLD}${GREEN}Symlink '$SYMLINK_PATH' created.${RESET}\n\n"
+        else
+            printf "${BOLD}${RED}ERROR: Failed to create symlink $SYMLINK_PATH${RESET}\n\n"
+        fi
     else
         printf "${BOLD}${RED}ERROR: Target file '$TARGET_FILE' does not exist. Cannot create symlink '$SYMLINK_PATH'.${RESET}\n\n"
     fi

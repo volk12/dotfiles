@@ -6,6 +6,10 @@
 # Only critical initial setup commands will use '|| exit 1'
 set -u # Ensure all variables are set
 
+if [ "$(uname -s)" != "Linux" ]; then
+    exit 0
+fi
+
 # Define ANSI color/style codes as variables for readability
 # Escape sequence for color/style
 ESC="\033["

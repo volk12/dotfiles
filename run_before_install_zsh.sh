@@ -3,6 +3,10 @@
 # Exit immediately if a command exits with a non-zero status.
 set -euo pipefail # Exit on error, prevent unset variables, pipe errors
 
+if [ "$(uname -s)" != "Linux" ]; then
+    exit 0
+fi
+
 # Define ANSI color/style codes as variables for readability
 # Escape sequence for color/style
 ESC="\033["

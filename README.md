@@ -12,3 +12,7 @@
 3. Run single line install and application of chezmoi
     - ```sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply git@github.com-$HOSTNAME:volk12/dotfiles.git```
     - To test run ```sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --branch testing git@github.com-$HOSTNAME:volk12/dotfiles.git```
+
+## To install on macOS (no GitHub SSH profile required)
+1. Run single line install and application of chezmoi over HTTPS (installs Homebrew, Oh My Zsh + plugins, Starship, FiraCode Nerd Font, `fastfetch`, `btop`, and `fzf`):
+    - ```sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply https://github.com/volk12/dotfiles.git```

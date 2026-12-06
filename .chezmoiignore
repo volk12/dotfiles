@@ -1,2 +1,17 @@
 README.md
 .config/tilix/tilix.dconf
+
+{{ if ne .chezmoi.os "linux" -}}
+.bashrc
+.bash_aliases
+.profile
+.config/btop
+.config/tilix
+bin/sysup
+{{ end -}}
+
+{{ if eq .machine_id "kryten" -}}
+# GitHub/SSH profile deferred for work MacBook (kryten)
+.gitconfig
+.ssh/config
+{{ end -}}

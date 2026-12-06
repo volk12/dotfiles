@@ -41,6 +41,15 @@ export PIP_REQUIRE_VIRTUALENV=true
 # 2. PATH Management
 # ------------------------------------------------------------------------------
 
+# Add Homebrew to PATH on macOS if installed
+if [[ "$OSTYPE" == darwin* ]]; then
+    if [ -x /opt/homebrew/bin/brew ]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [ -x /usr/local/bin/brew ]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+    fi
+fi
+
 # Add ~/bin to PATH if it exists and is not already in PATH
 if [ -d "$HOME/bin" ] && [[ ":$PATH:" != *":$HOME/bin:"* ]]; then
     export PATH="$HOME/bin:$PATH"
@@ -92,8 +101,10 @@ plugins=(
   history
 )
 
-# Source Oh My Zsh. This must be at the end of the OMZ config block.
-source "$ZSH/oh-my-zsh.sh"
+# Source Oh My Zsh if installed. This must be at the end of the OMZ config block.
+if [ -f "$ZSH/oh-my-zsh.sh" ]; then
+    source "$ZSH/oh-my-zsh.sh"
+fi
 
 # ------------------------------------------------------------------------------
 # 5. Zsh Completion
@@ -101,10 +112,12 @@ source "$ZSH/oh-my-zsh.sh"
 # but custom styles can go here after OMZ sourcing)
 # ------------------------------------------------------------------------------
 
-# If not using OMZ completion plugin, ensure compinit is called once.
-# If OMZ is active, it likely calls this. Leave commented out if using OMZ.
-# autoload -Uz compinit
-# compinit -d "$HOME/.cache/zcompdump"
+# If OMZ is not active, ensure compinit is called once.
+if [ ! -f "$ZSH/oh-my-zsh.sh" ]; then
+    mkdir -p "$HOME/.cache"
+    autoload -Uz compinit
+    compinit -d "$HOME/.cache/zcompdump"
+fi
 
 # Your custom completion styles (these can remain as they are)
 zstyle ':completion:*:*:*:*:*' menu select
@@ -175,6 +188,12 @@ if [ -x /usr/bin/dircolors ]; then
     alias egrep='egrep --color=auto'
     alias diff='diff --color=auto'
     alias ip='ip --color=auto'
+elif [[ "$OSTYPE" == darwin* ]]; then
+    export CLICOLOR=1
+    alias grep='grep --color=auto'
+    alias fgrep='fgrep --color=auto'
+    alias egrep='egrep --color=auto'
+    alias diff='diff --color=auto'
 fi
 
 # More ls aliases
@@ -187,9 +206,14 @@ alias mdupdate="$HOME/VSCodeRepos/mdoughtyDL/mdupdate.sh"
 #alias sysup='sudo apt update && sudo apt upgrade && flatpak update && chezmoi upgrade' -NOTE- Replaced with sysup script
 alias c='clear'
 alias now='date +%T'
-alias ports='ss -tulpn'
+if [[ "$OSTYPE" == darwin* ]]; then
+    alias ports='lsof -iTCP -sTCP:LISTEN -n -P'
+    alias lt='ls -lhSF1'
+else
+    alias ports='ss -tulpn'
+    alias lt='ls --human-readable --size -1 -S -F'
+fi
 alias gh='history|grep' # Consider using fzf for better history search: plugins=(fzf)
-alias lt='ls --human-readable --size -1 -S -F'
 alias count='find . -type f | wc -l'
 alias cm='chezmoi'
 
@@ -198,8 +222,18 @@ alias cm='chezmoi'
 # ------------------------------------------------------------------------------
 
 # Show fastfetch when terminal launched
-if [ -f /usr/bin/fastfetch ]; then
-        fastfetch
+if command -v fastfetch &> /dev/null; then
+    fastfetch
+fi
+
+# Enable fzf keybindings and completion if installed
+if command -v fzf &> /dev/null; then
+    if fzf --zsh &> /dev/null; then
+        source <(fzf --zsh)
+    else
+        [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
+        [ -f /usr/share/doc/fzf/examples/completion.zsh ] && source /usr/share/doc/fzf/examples/completion.zsh
+    fi
 fi
 
 # Command-not-found integration (if installed)
@@ -240,4 +274,6 @@ VIRTUAL_ENV_DISABLE_PROMPT=1
 
 # Initialize Starship - this must be placed at the very end of .zshrc
 # or after any other prompt configurations you want it to override.
-eval "$(starship init zsh)"
+if command -v starship &> /dev/null; then
+    eval "$(starship init zsh)"
+fi

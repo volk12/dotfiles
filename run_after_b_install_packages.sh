@@ -238,18 +238,25 @@ fi
 
 # --- Visual Studio Code Repository ---
 printf "${BOLD}${CYAN}  Setting up Visual Studio Code repository...${RESET}\n\n"
-if [ ! -f /usr/share/keyrings/packages.microsoft.gpg ]; then
+# Remove conflicting vscode.list if vscode.sources already configures the repo with microsoft.gpg
+if [ -f /etc/apt/sources.list.d/vscode.sources ] && [ -f /etc/apt/sources.list.d/vscode.list ] && grep -q "packages.microsoft.gpg" /etc/apt/sources.list.d/vscode.list; then
+    printf "${BOLD}${YELLOW}    Removing conflicting vscode.list (vscode.sources already exists)...${RESET}\n\n"
+    sudo rm -f /etc/apt/sources.list.d/vscode.list /usr/share/keyrings/packages.microsoft.gpg || \
+        printf "${BOLD}${RED}    Warning: Failed to remove conflicting vscode.list.${RESET}\n\n"
+fi
+
+if [ ! -f /usr/share/keyrings/microsoft.gpg ]; then
     printf "${BOLD}${CYAN}    Downloading and adding Microsoft GPG key...${RESET}\n\n"
     curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | \
-        sudo gpg --dearmor -o /usr/share/keyrings/packages.microsoft.gpg || \
+        sudo gpg --dearmor -o /usr/share/keyrings/microsoft.gpg || \
         printf "${BOLD}${RED}    Warning: Failed to add Microsoft GPG key. VS Code installation may fail later.${RESET}\n\n"
 else
     printf "${BOLD}${GREEN}    Microsoft GPG key already exists.${RESET}\n\n"
 fi
 
-if [ ! -f /etc/apt/sources.list.d/vscode.list ]; then
+if ! grep -rq "packages\.microsoft\.com/repos/code" /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources 2>/dev/null; then
     printf "${BOLD}${CYAN}    Adding Visual Studio Code APT repository...${RESET}\n\n"
-    echo "deb [arch=amd64,arm64,armhf signed-by=/usr/share/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" | \
+    echo "deb [arch=amd64,arm64,armhf signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/code stable main" | \
         sudo tee /etc/apt/sources.list.d/vscode.list > /dev/null || \
         printf "${BOLD}${RED}    Warning: Failed to add Visual Studio Code repository.${RESET}\n\n"
 else

@@ -147,11 +147,24 @@ else
     printf "${BOLD}${GREEN}    1Password GPG key already exists.${RESET}\n\n"
 fi
 
-if [ ! -f /etc/apt/sources.list.d/1password.list ]; then
+# Remove legacy 1password.list if present so it doesn't duplicate 1password.sources
+if [ -f /etc/apt/sources.list.d/1password.list ] && grep -q "downloads\.1password\.com" /etc/apt/sources.list.d/1password.list; then
+    printf "${BOLD}${YELLOW}    Removing legacy 1password.list in favor of 1password.sources...${RESET}\n\n"
+    sudo rm -f /etc/apt/sources.list.d/1password.list || \
+        printf "${BOLD}${RED}    Warning: Failed to remove legacy 1password.list.${RESET}\n\n"
+fi
+
+if [ ! -f /etc/apt/sources.list.d/1password.sources ]; then
     printf "${BOLD}${CYAN}    Adding 1Password APT repository...${RESET}\n\n"
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/1password-archive-keyring.gpg] https://downloads.1password.com/linux/debian/$(dpkg --print-architecture) stable main" | \
-        sudo tee /etc/apt/sources.list.d/1password.list > /dev/null || \
-        printf "${BOLD}${RED}    Warning: Failed to add 1Password repository.${RESET}\n\n"
+    ONEPASSWORD_ARCH=$(dpkg --print-architecture)
+    sudo tee /etc/apt/sources.list.d/1password.sources > /dev/null <<EOF || printf "${BOLD}${RED}    Warning: Failed to add 1Password repository.${RESET}\n\n"
+Types: deb
+URIs: https://downloads.1password.com/linux/debian/${ONEPASSWORD_ARCH}
+Suites: stable
+Components: main
+Architectures: ${ONEPASSWORD_ARCH}
+Signed-By: /usr/share/keyrings/1password-archive-keyring.gpg
+EOF
 else
     printf "${BOLD}${GREEN}    1Password APT repository already exists.${RESET}\n\n"
 fi

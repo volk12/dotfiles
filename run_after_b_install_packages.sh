@@ -86,11 +86,25 @@ else
     printf "${BOLD}${GREEN}    Google Chrome GPG key already exists.${RESET}\n\n"
 fi
 
-if [ ! -f /etc/apt/sources.list.d/google-chrome.list ]; then
+# Remove legacy or duplicate Chrome source files in favor of google-chrome.sources
+for chrome_legacy_src in /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome-fixed.sources; do
+    if [ -f "$chrome_legacy_src" ] && grep -q "dl\.google\.com/linux/chrome/deb" "$chrome_legacy_src"; then
+        printf "${BOLD}${YELLOW}    Removing legacy/duplicate ${chrome_legacy_src##*/} in favor of google-chrome.sources...${RESET}\n\n"
+        sudo rm -f "$chrome_legacy_src" || \
+            printf "${BOLD}${RED}    Warning: Failed to remove ${chrome_legacy_src##*/}.${RESET}\n\n"
+    fi
+done
+
+if [ ! -f /etc/apt/sources.list.d/google-chrome.sources ]; then
     printf "${BOLD}${CYAN}    Adding Google Chrome APT repository...${RESET}\n\n"
-    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" | \
-        sudo tee /etc/apt/sources.list.d/google-chrome.list > /dev/null || \
-        printf "${BOLD}${RED}    Warning: Failed to add Google Chrome repository.${RESET}\n\n"
+    sudo tee /etc/apt/sources.list.d/google-chrome.sources > /dev/null <<EOF || printf "${BOLD}${RED}    Warning: Failed to add Google Chrome repository.${RESET}\n\n"
+Types: deb
+URIs: https://dl.google.com/linux/chrome/deb/
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/google-chrome.gpg
+EOF
 else
     printf "${BOLD}${GREEN}    Google Chrome APT repository already exists.${RESET}\n\n"
 fi

@@ -88,7 +88,7 @@ fi
 
 # Remove legacy or duplicate Chrome source files in favor of google-chrome.sources
 for chrome_legacy_src in /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome-fixed.sources; do
-    if [ -f "$chrome_legacy_src" ] && grep -q "dl\.google\.com/linux/chrome/deb" "$chrome_legacy_src"; then
+    if [ -f "$chrome_legacy_src" ] && grep -qi "google" "$chrome_legacy_src"; then
         printf "${BOLD}${YELLOW}    Removing legacy/duplicate ${chrome_legacy_src##*/} in favor of google-chrome.sources...${RESET}\n\n"
         sudo rm -f "$chrome_legacy_src" || \
             printf "${BOLD}${RED}    Warning: Failed to remove ${chrome_legacy_src##*/}.${RESET}\n\n"
